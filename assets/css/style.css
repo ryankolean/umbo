@@ -575,6 +575,10 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .legal a { text-decoration: underline; text-underline-offset: 2px; }
 .newsletter__fine a { text-decoration: underline; text-underline-offset: 2px; }
 
+/* Date windows (docs/menu-windows.md): a block outside its window carries the
+   hidden attribute. Keep it hidden even where a class sets display. */
+[data-show-from][hidden], [data-show-until][hidden], [data-hide-from][hidden], [data-hide-until][hidden] { display: none !important; }
+
 /* Event promos: the head script adds .promo-over to <html> once the event is over. */
 .promo-over [data-promo] { display: none; }
 /* ...and blocks that should only show after it (a wrap-up note on the event page). */
