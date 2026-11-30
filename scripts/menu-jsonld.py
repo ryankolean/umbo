@@ -10,8 +10,11 @@ Run this after every menu edit and commit the result with it:
     ./scripts/menu-jsonld.py           # rewrite the JSON-LD in both pages
     ./scripts/menu-jsonld.py --check   # exit 1 if either page is out of date
 
-menu.html: the `Menu` node gets one `MenuSection` per `.menu-cat` heading, each
-with its `MenuItem`s. A single price becomes an `Offer`; "51 | 120" or "20/80"
+menu.html: the `Menu` node gets one `MenuSection` per section heading (a
+`.menu-cat` h2/h3, or any element with class `menu-section-name`, such as the
+tasting menu title and each fold-out row's summary), each with its `MenuItem`s.
+The tasting courses are `ol.tasting__list` items, and its `.tasting__price` line
+("$95 per person") is the section note. A single price becomes an `Offer`; "51 | 120" or "20/80"
 (caviar sizes, glass / bottle) becomes an `AggregateOffer`. A section note like
 "$95 per person." becomes the section's own offer (the prix-fixe), and "$46 a
 dozen." becomes an offer for a quantity of 12 (the oysters). A dietary word in
@@ -35,6 +38,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LD_BLOCK = re.compile(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', re.S)
 
 
+# The tasting menu's course list (menu.html #tasting): span class -> row field.
+TASTING_FIELDS = {"tasting__dish": "name", "tasting__n": "tag", "tasting__desc": "desc"}
+
+
 class MenuRows(HTMLParser):
     """Collects [{name, note, rows: [{name, tag, price, desc}]}] in page order."""
 
@@ -43,26 +50,33 @@ class MenuRows(HTMLParser):
         self.sections = []
         self.row = None
         self.field = None
-        self.in_cat = self.in_heading = self.in_note = self.in_em = False
+        self.in_cat = self.in_heading = self.in_note = self.in_em = self.in_tasting = False
+        self.heading_tag = None
         self.buf, self.em_buf = [], []
 
     def handle_starttag(self, tag, attrs):
         cls = (dict(attrs).get("class") or "").split()
         if tag == "div" and "menu-cat" in cls:
             self.in_cat = True
-        elif self.in_cat and tag in ("h2", "h3"):
-            self.in_heading, self.buf = True, []
-        elif tag == "p" and "menu-note" in cls and self.sections:
+        elif (self.in_cat and tag in ("h2", "h3")) or "menu-section-name" in cls:
+            self.in_heading, self.heading_tag, self.buf = True, tag, []
+        elif tag == "p" and ("menu-note" in cls or "tasting__price" in cls) and self.sections:
             self.in_note, self.buf = True, []
         elif tag == "div" and "menu-row" in cls:
+            self.row = {"name": "", "tag": "", "price": "", "desc": ""}
+        elif tag == "ol" and "tasting__list" in cls:
+            self.in_tasting = True
+        elif self.in_tasting and tag == "li":
             self.row = {"name": "", "tag": "", "price": "", "desc": ""}
         elif self.row is not None and tag == "em" and self.field == "name":
             self.in_em, self.em_buf = True, []
         elif self.row is not None and tag == "span" and cls and cls[0].startswith("menu-row__"):
             self.field, self.buf = cls[0].split("__", 1)[1], []
+        elif self.row is not None and tag == "span" and cls and cls[0] in TASTING_FIELDS:
+            self.field, self.buf = TASTING_FIELDS[cls[0]], []
 
     def handle_endtag(self, tag):
-        if self.in_heading and tag in ("h2", "h3"):
+        if self.in_heading and tag == self.heading_tag:
             self.sections.append({"name": clean(self.buf), "note": "", "rows": []})
             self.in_heading = self.in_cat = False
         elif self.in_note and tag == "p":
@@ -74,7 +88,9 @@ class MenuRows(HTMLParser):
         elif self.field and tag == "span":
             self.row[self.field] = clean(self.buf)
             self.field = None
-        elif self.row is not None and tag == "div":
+        elif tag == "ol" and self.in_tasting:
+            self.in_tasting = False
+        elif self.row is not None and tag == ("li" if self.in_tasting else "div"):
             if self.sections:
                 self.sections[-1]["rows"].append(self.row)
             self.row = None
