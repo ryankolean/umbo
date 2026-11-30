@@ -13,6 +13,8 @@ Run this after every menu edit and commit the result with it:
 menu.html: the `Menu` node gets one `MenuSection` per section heading (a
 `.menu-cat` h2/h3, or any element with class `menu-section-name`, such as the
 tasting menu title and each fold-out row's summary), each with its `MenuItem`s.
+A block with the `hidden` attribute is skipped: date-windowed menus
+(scripts/date-windows.py, docs/menu-windows.md) appear only on their days.
 The tasting courses are `ol.tasting__list` items, and its `.tasting__price` line
 ("$95 per person") is the section note. A single price becomes an `Offer`; "51 | 120" or "20/80"
 (caviar sizes, glass / bottle) becomes an `AggregateOffer`. A section note like
@@ -53,8 +55,17 @@ class MenuRows(HTMLParser):
         self.in_cat = self.in_heading = self.in_note = self.in_em = self.in_tasting = False
         self.heading_tag = None
         self.buf, self.em_buf = [], []
+        # A block with the hidden attribute (a menu outside its date window,
+        # scripts/date-windows.py) is not on the page today, so it stays out.
+        self.skip_tag, self.skip_depth = None, 0
 
     def handle_starttag(self, tag, attrs):
+        if self.skip_tag:
+            self.skip_depth += tag == self.skip_tag
+            return
+        if "hidden" in dict(attrs):
+            self.skip_tag, self.skip_depth = tag, 1
+            return
         cls = (dict(attrs).get("class") or "").split()
         if tag == "div" and "menu-cat" in cls:
             self.in_cat = True
@@ -76,6 +87,12 @@ class MenuRows(HTMLParser):
             self.field, self.buf = TASTING_FIELDS[cls[0]], []
 
     def handle_endtag(self, tag):
+        if self.skip_tag:
+            if tag == self.skip_tag:
+                self.skip_depth -= 1
+                if not self.skip_depth:
+                    self.skip_tag = None
+            return
         if self.in_heading and tag == self.heading_tag:
             self.sections.append({"name": clean(self.buf), "note": "", "rows": []})
             self.in_heading = self.in_cat = False
@@ -96,6 +113,8 @@ class MenuRows(HTMLParser):
             self.row = None
 
     def handle_data(self, data):
+        if self.skip_tag:
+            return
         if self.in_em:
             self.em_buf.append(data)
         elif self.field or self.in_heading or self.in_note:

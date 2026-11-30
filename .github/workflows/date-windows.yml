@@ -1,0 +1,65 @@
+name: Date windows
+
+# Dated menus switch on their own. Blocks marked data-show-from/until or
+# data-hide-from/until (docs/menu-windows.md) get the hidden attribute for the
+# day, the menu JSON-LD is rebuilt without the hidden ones, and the result is
+# committed to master, which republishes the site. Visitors with JavaScript
+# already see the switch at midnight (assets/js/date-windows.js); this commit
+# brings crawlers, no-JS visitors and the structured data along.
+#
+# GitHub's scheduler is best-effort and can run hours late or drop a run, so it
+# fires hourly from just after midnight to 7am ET. Every run after the first
+# that day finds nothing to change and commits nothing. A failed run (a push
+# refused, a bad date) emails Ryan.
+
+on:
+  schedule:
+    # 12:09am-7:09am EST (1:09am-8:09am EDT). Away from :00, the slot GitHub drops most.
+    - cron: '9 5-12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  # The keep-alive step re-enables this workflow.
+  actions: write
+
+concurrency:
+  group: date-windows
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set each windowed block for today in Traverse City
+        run: python3 scripts/date-windows.py
+
+      - name: Rebuild the menu JSON-LD without the hidden blocks
+        run: python3 scripts/menu-jsonld.py
+
+      - name: Commit and republish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to switch today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: switch date-windowed menus for $(TZ=America/Detroit date +%F)"
+          git push origin HEAD:master
+          # A push made with the workflow token may not start a Pages build on
+          # its own, so ask for one. Harmless if one is already running.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Could not request a Pages build; the next push will publish the change."
+
+      - name: Keep the schedule alive
+        # GitHub disables scheduled workflows after 60 days with no repository
+        # activity. Same keep-alive call as site-health.yml.
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/date-windows.yml/enable"

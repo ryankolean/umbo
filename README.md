@@ -18,18 +18,24 @@ event that was never retired.
 
 ## Menu content
 
-No date ranges anywhere in menu content — not on `menu.html`, not on the
-catering menu in `events.html`, not in `llms.txt` or the FAQ. A printed range
-goes stale the moment the kitchen changes a course, and it gets copied into
-structured data and the FAQ where nobody remembers to update it.
+Every menu change is locked to the dates it is served. The current menu stays
+up until the day the new one starts, and a seasonal or holiday menu comes down
+on its own after its last day. Nobody edits the site on the morning of a
+change: both versions go in ahead of time, each marked with a date window, and
+the site switches by itself. How to mark them is in `docs/menu-windows.md`.
 
-Menu changes ship as full content updates: replace the dishes, keep the price
-and any serving note, and leave the dates off.
+Dates are printed only inside a dated block (the December prix fixe says
+"december 3 – 30"), because that text disappears with the block. Everywhere
+else menu content carries no date ranges: not the permanent menu, not the
+catering menu in `events.html`, not `llms.txt` or the FAQ, which have no
+windows and would go stale.
 
 The structured data repeats every dish and catering package, so after any edit
 to `menu.html` or `events.html` run `./scripts/menu-jsonld.py` and commit the
-result with the change. `./scripts/menu-jsonld.py --check` exits 1 if either
-page has drifted from its visible rows.
+result with the change. It leaves out blocks that are hidden today.
+`./scripts/menu-jsonld.py --check` exits 1 if either page has drifted from its
+visible rows, and `./scripts/date-windows.py --check` exits 1 if a dated block
+is shown or hidden on the wrong day.
 
 ## FAQ
 
@@ -38,7 +44,7 @@ The visit page FAQ is written once, in the visible `<dt>`/`<dd>` pairs. The
 `./scripts/faq-jsonld.py` and commit the result. Never edit the JSON-LD copy by
 hand.
 
-The Content checks workflow runs both `--check`s on every pull request and on
+The Content checks workflow runs the `--check`s on every pull request and on
 every push to `master`, so a page edited without its generator fails CI.
 `llms.txt` restates the same facts and is not generated; update it in the same
 commit as any hours, reservation, menu or catering change.
