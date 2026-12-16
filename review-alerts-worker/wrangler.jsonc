@@ -1,0 +1,46 @@
+// Umbo review alert Worker. Nothing here turns on until Ryan deploys it (see SETUP.md).
+// Addresses and the signing key are Worker secrets, never in this file: this repo is public.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "umbo-review-alerts",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Sends the take-action emails and reminders (Cloudflare Email Service).
+  "send_email": [{ "name": "EMAIL" }],
+
+  // One small record per open low-star alert, plus "seen" markers to skip repeats.
+  // Replace the id with the one `npx wrangler kv namespace create ALERTS` prints.
+  "kv_namespaces": [{ "binding": "ALERTS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+
+  // Hourly reminder check.
+  "triggers": { "crons": ["17 * * * *"] },
+
+  "vars": {
+    "BUSINESS": "Umbo",
+    // Google's alert emails name the listing this way (subject: "x left a review for Umbo Traverse City").
+    "ALERT_MATCH": "Umbo Traverse City",
+    "OWNER_NAME": "Sarah",
+    "POSTER_NAME": "Ryan",
+    "SIGN_OFF": "The team at Umbo",
+    "TIME_ZONE": "America/Detroit",
+    "MAX_STARS": "3",
+    "FRESHNESS_HOURS": "24",
+    "MAX_REMINDERS": "3",
+    // "true": every email goes only to OPERATOR_EMAIL, marked [TEST]. Set "false" to go live.
+    "DRY_RUN": "true",
+    // The sender, on the domain onboarded to Email Sending, for example reviews@<your-domain>.
+    "ALERT_FROM": "",
+    "ALERT_FROM_NAME": "Umbo review alerts",
+    // Where this Worker is reachable, for the "mark it handled" link, for example
+    // https://umbo-review-alerts.<your-subdomain>.workers.dev. Empty = no link in the emails.
+    "PUBLIC_URL": ""
+  }
+  // Secrets (set with `npx wrangler secret put NAME`):
+  //   OWNER_EMAIL         who gets take-action emails and reminders (Sarah)
+  //   OPERATOR_EMAIL      gets test-mode mail, unreadable alerts and anything that isn't an alert (Ryan)
+  //   ALLOWED_FORWARDERS  the Gmail address(es) whose forwarded mail is read, comma separated (Ryan's)
+  //   HANDLED_SECRET      a long random string that signs the "mark it handled" links
+  // Optional: REPLY_TO (defaults to OPERATOR_EMAIL), ALERT_CC (comma separated copy list)
+}

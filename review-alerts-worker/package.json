@@ -1,0 +1,17 @@
+{
+  "name": "umbo-review-alerts",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Email Worker: emails the owner about Google reviews of 3 stars or less, with 24-hour reminders until handled.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}
