@@ -1,0 +1,41 @@
+{
+ "_about": "Google review alert layouts as of Dec 2026, with made-up names and review text and links shortened. The first three come from the review scorer kit (tests/sample_alerts.json); sample-low-full-layout follows a real Dec 16 2026 alert line for line, including Google's footer. sample-unreadable is a made-up broken alert.",
+ "messages": [
+  {
+   "id": "sample-single",
+   "date": "2026-12-07T16:01:50Z",
+   "plaintextBody": "<https://business.google.com/n/1/reviews/A?fid=5&trk=x>\n\nGreat job, you got a new 5-star review\n\nRead review\n<https://business.google.com/n/1/reviews/A?fid=5&trk=x>\n\nCasey Sample\n\nWhat a great spot!! The fish tacos alone are worth the drive, and the\npatio is the best in...\n\nReply to review\n<https://business.google.com/n/1/reviews/A?fid=5&trk=x>\n\nReplying to reviews shows customers you value their feedback, and gives you\nthe chance to publicly address any comments.\n\nWe'll let Casey know when you've replied.\n\nSee all reviews\n<https://business.google.com/n/1/reviews?fid=5&trk=x>",
+   "subject": "Casey left a review for Umbo Traverse City"
+  },
+  {
+   "id": "sample-bundle",
+   "date": "2026-11-26T08:05:29Z",
+   "plaintextBody": "<https://business.google.com/n/1/reviews?fid=5&trk=x>\n\n2 people reviewed your business recently\n\n2 five-star reviews\n\nSee all reviews\n<https://business.google.com/n/1/reviews?fid=5&trk=x>\n\nReviews can provide valuable feedback for your business, and replying helps\nbuild customer loyalty.\n\nWe’ll let customers know when you’ve replied.\n\nMorgan Sample\n\nThis user only left a rating\n\nReply to review\n<https://business.google.com/n/1/reviews/B?fid=5&trk=x>\n\nRiley Sample\n\nIncredible! One of the best meals I've had in a while, in a beautiful room.\nCan't wait to go back.\n\nReply to review\n<https://business.google.com/n/1/reviews/C?fid=5&trk=x>\n\nSee all reviews\n<https://business.google.com/n/1/reviews?fid=5&trk=x>",
+   "subject": "2 people reviewed Umbo Traverse City"
+  },
+  {
+   "id": "sample-mixed-bundle",
+   "date": "2026-12-01T10:00:00Z",
+   "plaintextBody": "2 people reviewed your business recently\n\n1 five-star review\n\n1 two-star review\n\nWe'll let customers know when you've replied.\n\nPat Example\n\nThe wait was too long and the service was slow.\n\nReply to review\n<https://business.google.com/n/1/reviews/D?fid=5&trk=x>\n\nLee Example\n\nAmazing burger.\n\nReply to review\n<https://business.google.com/n/1/reviews/E?fid=5&trk=x>",
+   "subject": "2 people reviewed Umbo Traverse City"
+  },
+  {
+   "id": "sample-low-full-layout",
+   "date": "2026-12-16T09:26:49Z",
+   "subject": "jordan left a review for Umbo Traverse City",
+   "plaintextBody": "<https://business.google.com/n/1/reviews/F?fid=5&trk=x>\n\nYou got a new 2-star review\n\nRead review\n<https://business.google.com/n/1/reviews/F?fid=5&trk=x>\n\njordan sample\n\nWe waited 40 minutes for oysters and nobody checked on us. The caviar was\ngood but the night didn’t live up to the...\n\nReply to review\n<https://business.google.com/n/1/reviews/F?fid=5&trk=https%3A%2F%2Fc.gle%2Fx>\n\nReplying to reviews shows customers you value their feedback, and gives you\nthe chance to publicly address any comments.\n\nWe’ll let jordan know when you’ve replied.\n\nSee all reviews\n<https://business.google.com/n/1/reviews?fid=5&trk=x>\n\nVisit the Help Center\n<https://c.gle/x>\nto learn more.\n\nThis email was sent to you because you indicated that you’d like to receive\nupdates about reviews of your Business Profile. If you don't want to\nreceive such emails in the future, please unsubscribe here\n<https://myaccount.google.com/x>.\n\n(c) 2026 Google LLC 1600 Amphitheatre Parkway, Mountain View, CA 94043"
+  },
+  {
+   "id": "sample-low-rating-only",
+   "date": "2026-12-16T12:00:00Z",
+   "subject": "sam left a review for Umbo Traverse City",
+   "plaintextBody": "You got a new 1-star review\n\nRead review\n<https://business.google.com/n/1/reviews/G?fid=5&trk=x>\n\nsam example\n\nThis user only left a rating\n\nReply to review\n<https://business.google.com/n/1/reviews/G?fid=5&trk=x>\n\nWe’ll let sam know when you’ve replied.\n\nSee all reviews\n<https://business.google.com/n/1/reviews?fid=5&trk=x>\n\nVisit the Help Center\n<https://c.gle/x>\nto learn more.\n\nThis email was sent to you because you indicated that you’d like to receive\nupdates about reviews of your Business Profile. If you don't want to\nreceive such emails in the future, please unsubscribe here\n<https://myaccount.google.com/x>.\n\n(c) 2026 Google LLC 1600 Amphitheatre Parkway, Mountain View, CA 94043"
+  },
+  {
+   "id": "sample-unreadable",
+   "date": "2026-12-16T13:00:00Z",
+   "subject": "Someone left a review for Umbo Traverse City",
+   "plaintextBody": "You got a new review\n\nRead review\n<https://business.google.com/n/1/reviews/H?fid=5&trk=x>\n\nReply to review\n<https://business.google.com/n/1/reviews/H?fid=5&trk=x>"
+  }
+ ]
+}
