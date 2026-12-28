@@ -1,11 +1,11 @@
 # Umbo
 
-> Umbo is an oyster bar and restaurant in Traverse City, Michigan, from chef Cameron Rolka and Sarah Welch — the team behind Marrow and Mink in Detroit. The menu centers on oysters, tinned fish and conservas, caviar, and coastal small plates, with an all-Michigan natural wine list, plus Michigan beer and cider. Dinner service, vintage-seaside room, reservations on Resy.
+> Umbo is an oyster bar and seafood restaurant in downtown Traverse City, Michigan, from chef Cameron Rolka and Sarah Welch — the team behind Marrow and Mink in Detroit. The menu centers on oysters, tinned fish and conservas, caviar, and coastal small plates, with an all-Michigan natural wine list, plus Michigan beer and cider. Dinner service, vintage-seaside room, reservations on Resy.
 
 ## Key facts
 
 - Name: Umbo
-- Type: Oyster bar & restaurant (seafood)
+- Type: Oyster bar & seafood restaurant
 - Address: 430 E. Front Street, Traverse City, MI 49686, USA
 - Phone: (231) 944-2797
 - Email: sarah@eatumbo.com
