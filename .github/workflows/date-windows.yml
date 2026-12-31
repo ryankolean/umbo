@@ -8,14 +8,21 @@ name: Date windows
 # brings crawlers, no-JS visitors and the structured data along.
 #
 # GitHub's scheduler is best-effort and can run hours late or drop a run, so it
-# fires hourly from just after midnight to 7am ET. Every run after the first
-# that day finds nothing to change and commits nothing. A failed run (a push
-# refused, a bad date) emails Ryan.
+# fires hourly from just after midnight to 7am ET. In December 2026 that still
+# started after 7am ET on most days, so this also follows every scheduled Site
+# health run: those are spread around the clock and usually include one between
+# midnight and 7am. No run can switch a menu early, whenever it starts,
+# because date-windows.py goes by the calendar date in Traverse City. Every run
+# after the first that day finds nothing to change and commits nothing. A
+# failed run (a push refused, a bad date) emails Ryan.
 
 on:
   schedule:
     # 12:09am-7:09am EST (1:09am-8:09am EDT). Away from :00, the slot GitHub drops most.
     - cron: '9 5-12 * * *'
+  workflow_run:
+    workflows: [Site health]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +37,9 @@ concurrency:
 
 jobs:
   apply:
+    # Site health also runs on pull requests that change it; follow only its
+    # scheduled runs. Pass or fail doesn't matter here.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
