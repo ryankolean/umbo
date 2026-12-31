@@ -46,9 +46,11 @@ showing.
   visitor's current day in Traverse City, so the change shows at midnight.
 - **In the committed HTML:** the Date windows workflow
   (`.github/workflows/date-windows.yml`) runs hourly from just after midnight
-  to 7am ET. It runs both scripts, and when anything changed it commits to
-  `master` and asks Pages to rebuild. Crawlers, visitors without JavaScript and
-  the JSON-LD follow within hours.
+  to 7am ET, and again after every scheduled Site health run, because GitHub
+  often starts the hourly runs late. It never switches early, because the
+  scripts go by the date in Traverse City. It runs both scripts, and when
+  anything changed it commits to `master` and asks Pages to rebuild. Crawlers,
+  visitors without JavaScript and the JSON-LD follow within hours.
 - **In CI:** the Content checks workflow runs `./scripts/date-windows.py
   --check` on every pull request and push. It fails when a block is set wrong
   for today, a date is malformed, or a window ends before it starts. It warns,
