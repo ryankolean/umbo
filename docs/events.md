@@ -9,12 +9,12 @@ on every push to `master`, and once a day (`.github/workflows/events-check.yml`)
 so a past event that was never retired turns the daily run red and GitHub emails
 Ryan.
 
-`new-years-eve.html` is the current reference page. `dumpling-day.html` shows
-what a retired page looks like.
+`wine-dinner.html` is the current reference page. `dumpling-day.html` and
+`new-years-eve.html` show what a retired page looks like.
 
 ## Adding an event
 
-1. Copy `new-years-eve.html` to `<slug>.html` and replace the title, meta
+1. Copy `wine-dinner.html` to `<slug>.html` and replace the title, meta
    description, canonical, Open Graph and Twitter tags, breadcrumb and body.
 2. Set the head cutoff script to the moment the event ends, with the ET offset
    (`-04:00` in summer, `-05:00` in winter):
@@ -32,9 +32,9 @@ what a retired page looks like.
    its address), `organizer`, `url`, `image`. Add `endDate` when the end is known,
    and `offers` with `price` and `priceCurrency` only for prices the page prints.
    Walk-in events with no price get no offers.
-4. Add a teaser to `events.html`. A second event with its own cutoff on that page
-   needs its own class and attribute (see `nye-over` / `data-nye` in the head
-   and in `style.css`), because `promo-over` would hide every teaser at once.
+4. Add a teaser to `events.html` with `data-show-until` set to the event's last
+   day, so each teaser comes down on its own (`docs/menu-windows.md`). Do not
+   use `promo-over` there: it would hide every teaser at once.
 5. Add the page to `sitemap.xml` and to the Pages list in `llms.txt`. If the
    event changes hours (a closure, extra seatings), update the hours everywhere
    listed in `ROADMAP.md` section 4, then run `./scripts/faq-jsonld.py`.
